@@ -47,6 +47,15 @@
   [dir='rtl'] body {
     font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
   }
+  /* Grid cells may shrink below their content's width; wide content (tables)
+     then scrolls inside its own box instead of stretching the page. */
+  .grid > *,
+  .panel {
+    min-width: 0;
+  }
+  *:has(> table.tbl) {
+    overflow-x: auto;
+  }
   [dir='rtl'] .font-mono,
   [dir='rtl'] .ltr-nums {
     direction: ltr;

@@ -17,7 +17,7 @@ function Code({ children }: { children: string }) {
 function Stage({ title, body, kind }: { title: string; body: string; kind?: ReactNode }) {
   return (
     <div className="flex min-w-[150px] flex-1 flex-col gap-1 rounded-[4px] border border-line-strong bg-panel-2 px-3 py-2.5">
-      <span className="flex items-center gap-2 font-display text-[14px] font-semibold">
+      <span className="flex flex-wrap items-center gap-2 font-display text-[14px] font-semibold">
         {title} {kind}
       </span>
       <span className="text-[12px] text-muted">{body}</span>
@@ -77,7 +77,7 @@ export function DocsPage() {
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap gap-2">
             {SOURCES.map((s) => (
-              <div key={s} className="flex min-w-[150px] flex-1 items-center gap-2 rounded-[4px] border border-line bg-bg/40 px-3 py-2 text-[13px]">
+              <div key={s} className="flex min-w-[150px] flex-1 flex-wrap items-center gap-2 rounded-[4px] border border-line bg-bg/40 px-3 py-2 text-[13px]">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: SOURCE_COLOR[s] }} />
                 <span className="font-medium">{t(`src.${s}`)}</span>
                 <KindBadge kind="synthetic" />

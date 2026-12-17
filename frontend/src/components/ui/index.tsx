@@ -29,7 +29,7 @@ export function Panel({
   return (
     <section id={id} className={cx('panel flex min-h-0 flex-col', hud && 'hud', className)} aria-label={typeof title === 'string' ? title : undefined}>
       {(title || actions) && (
-        <header className="flex min-h-[42px] items-center gap-3 border-b border-line px-4 py-2">
+        <header className="flex min-h-[42px] flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-2">
           {title && <h2 className="font-display text-[15px] font-semibold tracking-[0.01em] text-ink">{title}</h2>}
           {code && <span className="font-mono text-[11px] text-dim">{code}</span>}
           {actions && <div className="ms-auto flex items-center gap-2">{actions}</div>}

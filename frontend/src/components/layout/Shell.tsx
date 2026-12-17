@@ -9,6 +9,7 @@ import {
   IdCard,
   Languages,
   Layers,
+  Menu,
   Pause,
   Play,
   Radar,
@@ -83,14 +84,27 @@ function Emblem() {
   )
 }
 
-function Sidebar() {
+/**
+ * Navigation. Desktop: full sidebar. Tablet (768-1023 px): icon rail.
+ * Phone (< 768 px): hidden until the menu button opens it as a drawer.
+ */
+function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useT()
   const alerts = useSim((s) => activeAlerts(s.incidents).length)
   return (
-    <aside className="flex w-[232px] shrink-0 flex-col border-e border-line bg-[#0b111b]/90 max-lg:w-[64px]">
-      <div className="flex items-center gap-3 px-4 pb-4 pt-5 max-lg:justify-center max-lg:px-2">
+    <>
+      {open && <button type="button" aria-label={t('common.close')} className="fixed inset-0 z-40 bg-black/60 md:hidden" onClick={onClose} />}
+      <aside
+        id="app-nav"
+        className={cx(
+          'flex w-[232px] shrink-0 flex-col border-e border-line bg-[#0b111b]/90 max-lg:w-[64px]',
+          'max-md:fixed max-md:inset-y-0 max-md:start-0 max-md:z-50 max-md:w-[272px] max-md:bg-[#0b111b] max-md:shadow-2xl',
+          open ? 'max-md:flex' : 'max-md:hidden',
+        )}
+      >
+      <div className="flex items-center gap-3 px-4 pb-4 pt-5 max-lg:justify-center max-lg:px-2 max-md:justify-start max-md:px-4">
         <Emblem />
-        <div className="min-w-0 max-lg:hidden">
+        <div className="min-w-0 max-lg:hidden max-md:block">
           <div className="font-display text-[17px] font-bold leading-tight tracking-[0.06em] text-ink">MILITARY SENTINEL</div>
           <div className="text-[11px] leading-snug text-muted">{t('brand.tagline')}</div>
         </div>
@@ -98,16 +112,17 @@ function Sidebar() {
       <nav className="flex-1 overflow-y-auto px-2 pb-4" aria-label={t('nav.label')}>
         {NAV.map((g) => (
           <div key={g.group} className="mt-3">
-            <div className="px-3 pb-1 text-[11px] font-medium text-dim max-lg:hidden">{t(g.group)}</div>
+            <div className="px-3 pb-1 text-[11px] font-medium text-dim max-lg:hidden max-md:block">{t(g.group)}</div>
             {g.items.map((it) => (
               <NavLink
                 key={it.to}
                 to={it.to}
                 end={it.to === '/'}
                 title={t(it.key)}
+                onClick={onClose}
                 className={({ isActive }) =>
                   cx(
-                    'relative flex h-9 items-center gap-3 rounded-[4px] px-3 text-[13.5px] transition-colors max-lg:justify-center',
+                    'relative flex h-9 items-center gap-3 rounded-[4px] px-3 text-[13.5px] transition-colors max-lg:justify-center max-md:h-11 max-md:justify-start max-md:text-[15px]',
                     isActive ? 'bg-panel-2 text-ink' : 'text-muted hover:bg-panel/70 hover:text-ink',
                   )
                 }
@@ -116,9 +131,9 @@ function Sidebar() {
                   <>
                     {isActive && <span aria-hidden className="absolute inset-y-1.5 start-0 w-[3px] rounded-e bg-orange" />}
                     <span className={isActive ? 'text-orange' : ''}>{it.icon}</span>
-                    <span className="truncate max-lg:hidden">{t(it.key)}</span>
+                    <span className="truncate max-lg:hidden max-md:inline">{t(it.key)}</span>
                     {it.to === '/incidents' && alerts > 0 && (
-                      <span className="ms-auto rounded-[3px] bg-crit px-1.5 font-mono text-[11px] font-semibold text-white max-lg:absolute max-lg:end-1 max-lg:top-1 max-lg:ms-0">
+                      <span className="ms-auto rounded-[3px] bg-crit px-1.5 font-mono text-[11px] font-semibold text-white max-lg:absolute max-lg:end-1 max-lg:top-1 max-lg:ms-0 max-md:static max-md:ms-auto">
                         {alerts}
                       </span>
                     )}
@@ -129,31 +144,18 @@ function Sidebar() {
           </div>
         ))}
       </nav>
-      <div className="border-t border-line px-4 py-3 text-[11px] leading-snug text-dim max-lg:hidden">{t('brand.disclaimer')}</div>
-    </aside>
+      <MobileSettings />
+      <div className="border-t border-line px-4 py-3 text-[11px] leading-snug text-dim max-lg:hidden max-md:block">{t('brand.disclaimer')}</div>
+      </aside>
+    </>
   )
 }
 
-function TopBar() {
+function useBackendLabel() {
   const t = useT()
-  const loc = useLocation()
-  const navigate = useNavigate()
-  const simTime = useSim((s) => s.simTime)
-  const running = useSim((s) => s.running)
-  const speed = useSim((s) => s.speed)
-  const scenarioId = useSim((s) => s.scenarioId)
   const backend = useSim((s) => s.backend.status)
   const inference = useSim((s) => s.settings.inference)
-  const lang = useSim((s) => s.settings.lang)
-  const operator = useSim((s) => s.settings.operator)
-  const alerts = useSim((s) => activeAlerts(s.incidents).length)
-  const setRunning = useSim((s) => s.setRunning)
-  const setLang = useSim((s) => s.setLang)
-  const setOperator = useSim((s) => s.setOperator)
-  const [opDraft, setOpDraft] = useState(operator)
-  useEffect(() => setOpDraft(operator), [operator])
-  const title = ROUTE_TITLES[loc.pathname] ?? 'nav.command'
-  const backendLabel = STATIC_DEPLOY
+  const label = STATIC_DEPLOY
     ? t('top.backendStatic')
     : backend === 'online'
       ? inference === 'browser'
@@ -162,18 +164,95 @@ function TopBar() {
       : backend === 'unknown'
         ? t('top.backendChecking')
         : t('top.backendOffline')
+  const tip = STATIC_DEPLOY ? t('top.backendTipStatic') : backend === 'online' ? t('top.backendTipOn') : t('top.backendTipOff')
+  const color = backend === 'online' ? '#22C55E' : backend === 'unknown' ? '#8B97A8' : '#F59E0B'
+  return { label, tip, color }
+}
+
+function OperatorField({ className }: { className?: string }) {
+  const t = useT()
+  const operator = useSim((s) => s.settings.operator)
+  const setOperator = useSim((s) => s.setOperator)
+  const [opDraft, setOpDraft] = useState(operator)
+  useEffect(() => setOpDraft(operator), [operator])
   return (
-    <header className="flex min-h-[58px] flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-[#0b111b]/80 px-5 py-2 backdrop-blur">
-      <h1 className="font-display text-[20px] font-semibold tracking-[0.01em]">{t(title)}</h1>
-      <div className="flex items-center gap-3 rounded-[4px] border border-line bg-bg/70 px-3 py-1.5">
+    <input
+      className={cx('field h-7 min-h-0 py-0 font-mono text-[12px]', className)}
+      value={opDraft}
+      onChange={(e) => setOpDraft(e.target.value)}
+      onBlur={() => setOperator(opDraft)}
+      onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+      aria-label={t('top.operator')}
+    />
+  )
+}
+
+/** On phones the top bar has no room for these, so they live in the menu. */
+function MobileSettings() {
+  const t = useT()
+  const b = useBackendLabel()
+  return (
+    <div className="hidden flex-col gap-2 border-t border-line px-4 py-3 text-[12.5px] max-md:flex">
+      <span className="flex items-start gap-1.5 text-muted" title={b.tip}>
+        <span className="mt-1.5">
+          <Dot color={b.color} />
+        </span>
+        {b.label}
+      </span>
+      <label className="flex items-center gap-2 text-muted">
+        {t('top.operator')}
+        <OperatorField className="h-8 flex-1" />
+      </label>
+    </div>
+  )
+}
+
+function TopBar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean }) {
+  const t = useT()
+  const loc = useLocation()
+  const navigate = useNavigate()
+  const simTime = useSim((s) => s.simTime)
+  const running = useSim((s) => s.running)
+  const speed = useSim((s) => s.speed)
+  const scenarioId = useSim((s) => s.scenarioId)
+  const lang = useSim((s) => s.settings.lang)
+  const alerts = useSim((s) => activeAlerts(s.incidents).length)
+  const setRunning = useSim((s) => s.setRunning)
+  const setLang = useSim((s) => s.setLang)
+  const title = ROUTE_TITLES[loc.pathname] ?? 'nav.command'
+  const b = useBackendLabel()
+  const [datePart, timePart] = fmtDateTime(simTime).split(' ')
+  return (
+    <header className="flex min-h-[58px] flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-[#0b111b]/80 px-5 py-2 backdrop-blur max-md:sticky max-md:top-0 max-md:z-30 max-md:gap-x-2 max-md:bg-[#0b111b]/95 max-md:px-3">
+      <button
+        type="button"
+        onClick={onMenu}
+        className="-ms-1 grid h-9 w-9 place-items-center rounded-[4px] text-ink hover:bg-panel md:hidden"
+        aria-label={t('nav.label')}
+        aria-expanded={menuOpen}
+        aria-controls="app-nav"
+      >
+        <Menu size={20} />
+      </button>
+      <h1 className="font-display text-[20px] font-semibold tracking-[0.01em] max-md:min-w-0 max-md:flex-1 max-md:truncate max-md:text-[18px]">{t(title)}</h1>
+      <div className="flex items-center gap-3 rounded-[4px] border border-line bg-bg/70 px-3 py-1.5 max-md:order-last max-md:w-full max-md:gap-2 max-md:px-2 max-md:py-1">
         <span className="flex items-center gap-1.5 text-[12px] font-medium" style={{ color: running ? '#22C55E' : '#F59E0B' }}>
           <Dot color={running ? '#22C55E' : '#F59E0B'} pulse={running} />
           {running ? t('sim.running') : t('sim.paused')}
         </span>
         <span className="font-mono text-[13px] text-ink" aria-label={t('top.simClock')}>
-          {fmtDateTime(simTime)}
+          <span className="max-md:hidden">{datePart} </span>
+          {timePart}
         </span>
         <span className="font-mono text-[12px] text-muted">×{speed}</span>
+        <button
+          type="button"
+          onClick={() => navigate('/simulation')}
+          className="hidden min-w-0 flex-1 items-center gap-1.5 truncate text-[12px] text-muted hover:text-ink max-md:flex"
+        >
+          <Activity size={13} className="shrink-0 text-cyan" />
+          <span className="truncate">{t(`scenario.${scenarioId}`)}</span>
+        </button>
         <Button
           size="sm"
           variant={running ? 'secondary' : 'primary'}
@@ -181,44 +260,35 @@ function TopBar() {
           icon={running ? <Pause size={14} /> : <Play size={14} />}
           aria-label={running ? t('sim.pause') : t('sim.start')}
         >
-          {running ? t('sim.pause') : t('sim.start')}
+          <span className="max-md:hidden">{running ? t('sim.pause') : t('sim.start')}</span>
         </Button>
       </div>
-      <button type="button" onClick={() => navigate('/simulation')} className="flex items-center gap-2 text-[13px] text-muted hover:text-ink">
+      <button type="button" onClick={() => navigate('/simulation')} className="flex items-center gap-2 text-[13px] text-muted hover:text-ink max-md:hidden">
         <Activity size={15} className="text-cyan" />
         <span className="max-w-[220px] truncate">{t(`scenario.${scenarioId}`)}</span>
       </button>
-      <div className="ms-auto flex flex-wrap items-center gap-3">
-        <span
-          className="flex items-center gap-1.5 rounded-[4px] border border-line px-2 py-1 text-[12px]"
-          title={STATIC_DEPLOY ? t('top.backendTipStatic') : backend === 'online' ? t('top.backendTipOn') : t('top.backendTipOff')}
-        >
-          <Dot color={backend === 'online' ? '#22C55E' : backend === 'unknown' ? '#8B97A8' : '#F59E0B'} />
-          {backendLabel}
+      <div className="ms-auto flex flex-wrap items-center gap-3 max-md:ms-0 max-md:gap-1.5">
+        <span className="flex items-center gap-1.5 rounded-[4px] border border-line px-2 py-1 text-[12px] max-md:hidden" title={b.tip}>
+          <Dot color={b.color} />
+          {b.label}
         </span>
         <button
           type="button"
           onClick={() => navigate('/incidents')}
-          className={cx('flex items-center gap-1.5 rounded-[4px] border px-2 py-1 text-[12px]', alerts ? 'border-crit/60 text-[#ff9a9a]' : 'border-line text-muted')}
+          className={cx('flex items-center gap-1.5 rounded-[4px] border px-2 py-1 text-[12px] max-md:h-9', alerts ? 'border-crit/60 text-[#ff9a9a]' : 'border-line text-muted')}
           aria-label={t('top.alerts', { n: alerts })}
         >
           <Siren size={14} />
           <span className="font-mono">{alerts}</span>
           <span className="max-xl:hidden">{t('top.alertsShort')}</span>
         </button>
-        <label className="flex items-center gap-1.5 text-[12px] text-muted">
+        <label className="flex items-center gap-1.5 text-[12px] text-muted max-md:hidden">
           <span className="max-xl:hidden">{t('top.operator')}</span>
-          <input
-            className="field h-7 min-h-0 w-[120px] py-0 font-mono text-[12px]"
-            value={opDraft}
-            onChange={(e) => setOpDraft(e.target.value)}
-            onBlur={() => setOperator(opDraft)}
-            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-            aria-label={t('top.operator')}
-          />
+          <OperatorField className="w-[120px]" />
         </label>
-        <Button size="sm" variant="ghost" icon={<Languages size={15} />} onClick={() => setLang(lang === 'en' ? 'ar' : 'en')} aria-label={t('top.language')}>
-          {lang === 'en' ? 'العربية' : 'English'}
+        <Button size="sm" variant="ghost" icon={<Languages size={15} />} onClick={() => setLang(lang === 'en' ? 'ar' : 'en')} aria-label={t('top.language')} className="max-md:h-9">
+          <span className="max-md:hidden">{lang === 'en' ? 'العربية' : 'English'}</span>
+          <span className="md:hidden">{lang === 'en' ? 'ع' : 'EN'}</span>
         </Button>
       </div>
     </header>
@@ -249,7 +319,7 @@ function Toasts() {
   }, [newest])
   if (!items.length) return null
   return (
-    <div className="pointer-events-none fixed bottom-12 end-5 z-40 flex w-[340px] flex-col gap-2" aria-live="polite">
+    <div className="pointer-events-none fixed bottom-12 end-5 z-40 flex w-[340px] flex-col gap-2 max-md:inset-x-3 max-md:bottom-3 max-md:w-auto" aria-live="polite">
       {items.map((inc) => (
         <div key={inc.id} className="alert-in pointer-events-auto panel border-s-[3px] p-3 shadow-xl" style={{ borderInlineStartColor: SEVERITY_COLOR[inc.severity] }}>
           <div className="flex items-center gap-2">
@@ -278,9 +348,9 @@ function Footer() {
   const inference = useSim((s) => s.settings.inference)
   const engine = backend === 'online' && inference !== 'browser' ? t('foot.engineBackend') : t('foot.engineBrowser')
   return (
-    <footer className="flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-line bg-[#0b111b]/90 px-5 py-2 text-[11.5px] text-muted">
+    <footer className="flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-line bg-[#0b111b]/90 px-5 py-2 text-[11.5px] text-muted max-md:px-3">
       <span className="text-orange">{t('foot.notice')}</span>
-      <span>{t('foot.humanLoop')}</span>
+      <span className="max-md:hidden">{t('foot.humanLoop')}</span>
       <span className="ms-auto font-mono">
         {t('foot.events', { n: total.toLocaleString('en-US') })} · {engine}
       </span>
@@ -289,12 +359,27 @@ function Footer() {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const loc = useLocation()
+  // A new page starts closed (phone menu) and at the top: on phones the
+  // document scrolls, on larger screens the <main> element does.
+  useEffect(() => {
+    setMenuOpen(false)
+    window.scrollTo(0, 0)
+    document.getElementById('main')?.scrollTo(0, 0)
+  }, [loc.pathname])
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
   return (
-    <div className="flex h-full min-h-0">
-      <Sidebar />
+    <div className="flex h-full min-h-0 max-md:h-auto max-md:min-h-full max-md:overflow-x-clip">
+      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar />
-        <main className="min-h-0 flex-1 overflow-y-auto p-5" id="main">
+        <TopBar onMenu={() => setMenuOpen((v) => !v)} menuOpen={menuOpen} />
+        <main className="min-h-0 flex-1 overflow-y-auto p-5 max-md:flex-none max-md:overflow-visible max-md:p-3" id="main">
           {children}
         </main>
         <Footer />

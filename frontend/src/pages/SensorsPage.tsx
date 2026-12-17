@@ -15,7 +15,7 @@ function Spark({ values, color = '#9887ef', width = 96, height = 26 }: { values:
   const min = Math.min(...values, 0)
   const pts = values.map((v, i) => `${(i / (values.length - 1)) * width},${height - ((v - min) / (max - min || 1)) * (height - 2) - 1}`).join(' ')
   return (
-    <svg width={width} height={height} aria-hidden className="overflow-visible">
+    <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} preserveAspectRatio="none" style={{ maxWidth: '100%' }} aria-hidden className="overflow-visible">
       <polyline points={pts} fill="none" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
     </svg>
   )
