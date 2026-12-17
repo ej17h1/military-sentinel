@@ -14,6 +14,11 @@ contacts, the camera scenes, the sensor readings and the personnel records.
 It contains no weapons, targeting or engagement functions, and it never
 tracks individual people.
 
+**Live demo: <https://military-sentinel.pages.dev>.** It runs entirely in the
+browser (see [browser-only mode](#browser-only-mode)), so there is nothing
+to install, and it works on desktop, tablet and phone. Each visitor's
+simulation is their own and is kept in their browser.
+
 ![Command Center](docs/screenshots/command-center.png)
 
 More views: [radar](docs/screenshots/radar.png) ·
@@ -200,6 +205,26 @@ The top bar shows which mode is active. Features that need the backend:
 | "Classify on backend" in the model playground | Disabled; the browser model still answers live |
 | SQLite persistence and SQLite CSV/JSON export | Browser JSON/CSV export still works |
 | `/api/reports/summary` and `/api/records/*` | Not needed by the UI; the Reports page computes from the shared state |
+
+### Publishing online
+
+The live demo is a static build of the frontend in browser-only mode,
+hosted on Cloudflare Pages. To build the same thing:
+
+```bash
+cd frontend && VITE_BACKEND=none npm run build
+```
+
+`VITE_BACKEND=none` makes the app skip the API entirely, so a static host
+never sees requests to `/api`. The app uses hash routes (`#/radar`), so no
+rewrite rules are needed. Upload `frontend/dist` to any static host, for
+example with Cloudflare's CLI:
+
+```bash
+npx wrangler pages deploy dist --project-name military-sentinel --branch main
+```
+
+`netlify.toml` holds the same build settings for Netlify.
 
 ---
 
