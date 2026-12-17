@@ -1,0 +1,257 @@
+{
+  "trained_at": "2026-12-17T09:08:12+00:00",
+  "feature_names": [
+    "src_radar",
+    "src_camera",
+    "src_ground",
+    "src_credential",
+    "signal_strength",
+    "noise_level",
+    "duration_s",
+    "speed_mps",
+    "size_m",
+    "track_continuity",
+    "sensor_health",
+    "dropout_rate",
+    "weather_index",
+    "perimeter_proximity",
+    "credential_failed"
+  ],
+  "classes": [
+    "normal",
+    "unknown",
+    "environmental",
+    "malfunction",
+    "credential_failure"
+  ],
+  "dataset": {
+    "seed": 20261217,
+    "samples_per_source": 1500,
+    "total_samples": 6000,
+    "train_samples": 4500,
+    "test_samples": 1500,
+    "label_noise_rows": 126,
+    "class_counts": {
+      "normal": 2286,
+      "unknown": 1163,
+      "environmental": 1076,
+      "malfunction": 885,
+      "credential_failure": 590
+    },
+    "source_counts": {
+      "camera": 1500,
+      "credential": 1500,
+      "ground": 1500,
+      "radar": 1500
+    },
+    "csv_sha256": "665d38c78a30cd0433fab34d3fb2f463c8c2b238f4b645af11634609fe7b1350",
+    "file": "backend/data/synthetic_events.csv"
+  },
+  "evaluation": "Stratified 75/25 hold-out split of the synthetic dataset. Labels include deliberate label noise.",
+  "models": {
+    "random_forest": {
+      "algorithm": "sklearn.ensemble.RandomForestClassifier(n_estimators=120, max_depth=10, min_samples_leaf=3)",
+      "test": {
+        "accuracy": 0.9613,
+        "macro_f1": 0.9607,
+        "per_class": {
+          "normal": {
+            "precision": 0.9738,
+            "recall": 0.9772,
+            "f1": 0.9755,
+            "support": 571
+          },
+          "unknown": {
+            "precision": 0.9373,
+            "recall": 0.9244,
+            "f1": 0.9308,
+            "support": 291
+          },
+          "environmental": {
+            "precision": 0.9382,
+            "recall": 0.9591,
+            "f1": 0.9485,
+            "support": 269
+          },
+          "malfunction": {
+            "precision": 0.9813,
+            "recall": 0.9502,
+            "f1": 0.9655,
+            "support": 221
+          },
+          "credential_failure": {
+            "precision": 0.9735,
+            "recall": 0.9932,
+            "f1": 0.9833,
+            "support": 148
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "normal",
+            "unknown",
+            "environmental",
+            "malfunction",
+            "credential_failure"
+          ],
+          "matrix": [
+            [
+              558,
+              9,
+              1,
+              1,
+              2
+            ],
+            [
+              10,
+              269,
+              11,
+              1,
+              0
+            ],
+            [
+              2,
+              8,
+              258,
+              1,
+              0
+            ],
+            [
+              3,
+              1,
+              5,
+              210,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              147
+            ]
+          ]
+        }
+      },
+      "feature_importance": {
+        "src_radar": 0.0011,
+        "src_camera": 0.001,
+        "src_ground": 0.0029,
+        "src_credential": 0.0263,
+        "signal_strength": 0.0525,
+        "noise_level": 0.1441,
+        "duration_s": 0.0542,
+        "speed_mps": 0.0126,
+        "size_m": 0.0182,
+        "track_continuity": 0.1762,
+        "sensor_health": 0.097,
+        "dropout_rate": 0.1042,
+        "weather_index": 0.0833,
+        "perimeter_proximity": 0.0862,
+        "credential_failed": 0.1402
+      }
+    },
+    "logistic_regression": {
+      "algorithm": "sklearn Pipeline(StandardScaler, LogisticRegression(multinomial, L2 strength 1.0))",
+      "test": {
+        "accuracy": 0.948,
+        "macro_f1": 0.948,
+        "per_class": {
+          "normal": {
+            "precision": 0.9619,
+            "recall": 0.972,
+            "f1": 0.9669,
+            "support": 571
+          },
+          "unknown": {
+            "precision": 0.9088,
+            "recall": 0.89,
+            "f1": 0.8993,
+            "support": 291
+          },
+          "environmental": {
+            "precision": 0.9203,
+            "recall": 0.9442,
+            "f1": 0.9321,
+            "support": 269
+          },
+          "malfunction": {
+            "precision": 0.981,
+            "recall": 0.9367,
+            "f1": 0.9583,
+            "support": 221
+          },
+          "credential_failure": {
+            "precision": 0.9735,
+            "recall": 0.9932,
+            "f1": 0.9833,
+            "support": 148
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "normal",
+            "unknown",
+            "environmental",
+            "malfunction",
+            "credential_failure"
+          ],
+          "matrix": [
+            [
+              555,
+              12,
+              1,
+              1,
+              2
+            ],
+            [
+              17,
+              259,
+              14,
+              1,
+              0
+            ],
+            [
+              2,
+              12,
+              254,
+              1,
+              0
+            ],
+            [
+              3,
+              2,
+              7,
+              207,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              147
+            ]
+          ]
+        }
+      }
+    },
+    "isolation_forest": {
+      "algorithm": "sklearn.ensemble.IsolationForest(n_estimators=200, contamination=0.02), fitted on normal-class rows",
+      "test": {
+        "auroc_normal_vs_other": 0.9071,
+        "flag_rate_on_normal": 0.0088,
+        "flag_rate_on_non_normal": 0.7244
+      }
+    },
+    "gaussian_anomaly": {
+      "algorithm": "Diagonal Gaussian on normal-class rows; score = mean squared z-score; threshold = 99th percentile of training scores",
+      "threshold": 2.883254,
+      "test": {
+        "auroc_normal_vs_other": 0.9876,
+        "flag_rate_on_normal": 0.0088,
+        "flag_rate_on_non_normal": 0.8052
+      }
+    }
+  }
+}

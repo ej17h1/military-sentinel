@@ -1,0 +1,192 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-bg: #080b12;
+  --color-panel: #111a27;
+  --color-panel-2: #172436;
+  --color-panel-3: #1d2d42;
+  --color-line: rgb(148 163 184 / 0.14);
+  --color-line-strong: rgb(148 163 184 / 0.26);
+  --color-orange: #ff6a00;
+  --color-orange-soft: #ff8a3d;
+  --color-cyan: #00d9ff;
+  --color-ink: #f5f7fa;
+  --color-muted: #8b97a8;
+  --color-dim: #5b6676;
+  --color-ok: #22c55e;
+  --color-warn: #f59e0b;
+  --color-crit: #ef4444;
+
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-display: 'IBM Plex Sans Condensed', 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background-color: var(--color-bg);
+    background-image:
+      radial-gradient(ellipse at 50% -10%, rgb(0 217 255 / 0.07), transparent 55%),
+      linear-gradient(rgb(0 217 255 / 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(0 217 255 / 0.025) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      48px 48px,
+      48px 48px;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  [dir='rtl'] body {
+    font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
+  }
+  [dir='rtl'] .font-mono,
+  [dir='rtl'] .ltr-nums {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: rgb(255 106 0 / 0.35);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(148 163 184 / 0.25) transparent;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+  select option {
+    background: var(--color-panel);
+  }
+}
+
+@layer components {
+  .panel {
+    background: rgb(17 26 39 / 0.86);
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    backdrop-filter: blur(6px);
+  }
+  /* HUD corner brackets: used only on the two hero surfaces (site map, radar scope). */
+  .hud {
+    position: relative;
+  }
+  .hud::before,
+  .hud::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .hud::before {
+    inset-block-start: -1px;
+    inset-inline-start: -1px;
+    border-block-start: 2px solid var(--color-cyan);
+    border-inline-start: 2px solid var(--color-cyan);
+  }
+  .hud::after {
+    inset-block-end: -1px;
+    inset-inline-end: -1px;
+    border-block-end: 2px solid var(--color-orange);
+    border-inline-end: 2px solid var(--color-orange);
+  }
+  .field {
+    background: var(--color-bg);
+    border: 1px solid var(--color-line-strong);
+    border-radius: 4px;
+    padding: 6px 10px;
+    min-height: 34px;
+  }
+  .field:focus {
+    border-color: var(--color-cyan);
+    outline: none;
+  }
+  .tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .tbl th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-panel-2);
+    color: var(--color-muted);
+    font-weight: 500;
+    text-align: start;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--color-line);
+    white-space: nowrap;
+  }
+  .tbl td {
+    padding: 7px 10px;
+    border-bottom: 1px solid rgb(148 163 184 / 0.07);
+    vertical-align: middle;
+  }
+  .tbl th,
+  .tbl td.font-mono {
+    white-space: nowrap;
+  }
+  .tbl tbody tr:hover {
+    background: rgb(0 217 255 / 0.04);
+  }
+  .tbl tbody tr[data-selected='true'] {
+    background: rgb(255 106 0 / 0.08);
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.pulse-dot {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+@keyframes alert-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.alert-in {
+  animation: alert-in 220ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot,
+  .alert-in {
+    animation: none;
+  }
+}
+
+/* Arabic is a joined script: any letter-spacing breaks the joins between
+   letters, so tracking utilities are neutralised in RTL. Unlayered on purpose
+   so it wins over Tailwind's utilities layer. */
+[dir='rtl'] * {
+  letter-spacing: 0;
+}
