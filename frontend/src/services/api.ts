@@ -6,6 +6,13 @@ import type { Source, Telemetry } from '../types'
 
 export const API_BASE: string = (import.meta.env.VITE_API_BASE as string | undefined) ?? ''
 
+/**
+ * Static hosting (for example Netlify) has no FastAPI backend. A build with
+ * VITE_BACKEND=none never calls the API, so the browser console stays free of
+ * failed requests, and the app runs on the in-browser model from the start.
+ */
+export const STATIC_DEPLOY: boolean = (import.meta.env.VITE_BACKEND as string | undefined) === 'none'
+
 async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 4000): Promise<T> {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), timeoutMs)

@@ -11,7 +11,7 @@ import type { DirtySets, SimData } from '../sim/state'
 import { useSim } from '../store/useSim'
 import type { Analysis, Category, Engine } from '../types'
 import { CATEGORIES } from '../types'
-import { api } from './api'
+import { api, STATIC_DEPLOY } from './api'
 
 let inferenceInFlight = false
 let syncInFlight = false
@@ -184,6 +184,10 @@ async function runSync() {
 }
 
 export function startBackendBridge(): () => void {
+  if (STATIC_DEPLOY) {
+    useSim.getState().setBackend('offline')
+    return () => {}
+  }
   void checkHealth()
   const h = setInterval(checkHealth, 8000)
   const i = setInterval(runInference, 400)

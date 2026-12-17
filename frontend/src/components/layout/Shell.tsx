@@ -23,6 +23,7 @@ import { useT, type TKey } from '../../i18n'
 import { SEVERITY_COLOR } from '../../lib/colors'
 import { fmtDateTime } from '../../lib/format'
 import { activeAlerts } from '../../sim/incidents'
+import { STATIC_DEPLOY } from '../../services/api'
 import { useSim } from '../../store/useSim'
 import type { Incident } from '../../types'
 import { Button, cx, Dot, SeverityBadge } from '../ui'
@@ -152,8 +153,15 @@ function TopBar() {
   const [opDraft, setOpDraft] = useState(operator)
   useEffect(() => setOpDraft(operator), [operator])
   const title = ROUTE_TITLES[loc.pathname] ?? 'nav.command'
-  const backendLabel =
-    backend === 'online' ? (inference === 'browser' ? t('top.backendOnlineBrowser') : t('top.backendOnline')) : backend === 'unknown' ? t('top.backendChecking') : t('top.backendOffline')
+  const backendLabel = STATIC_DEPLOY
+    ? t('top.backendStatic')
+    : backend === 'online'
+      ? inference === 'browser'
+        ? t('top.backendOnlineBrowser')
+        : t('top.backendOnline')
+      : backend === 'unknown'
+        ? t('top.backendChecking')
+        : t('top.backendOffline')
   return (
     <header className="flex min-h-[58px] flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-[#0b111b]/80 px-5 py-2 backdrop-blur">
       <h1 className="font-display text-[20px] font-semibold tracking-[0.01em]">{t(title)}</h1>
@@ -183,7 +191,7 @@ function TopBar() {
       <div className="ms-auto flex flex-wrap items-center gap-3">
         <span
           className="flex items-center gap-1.5 rounded-[4px] border border-line px-2 py-1 text-[12px]"
-          title={backend === 'online' ? t('top.backendTipOn') : t('top.backendTipOff')}
+          title={STATIC_DEPLOY ? t('top.backendTipStatic') : backend === 'online' ? t('top.backendTipOn') : t('top.backendTipOff')}
         >
           <Dot color={backend === 'online' ? '#22C55E' : backend === 'unknown' ? '#8B97A8' : '#F59E0B'} />
           {backendLabel}

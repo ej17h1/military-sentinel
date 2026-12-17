@@ -1,0 +1,27 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Netlify serves the frontend as a static site. It cannot run the Python
+# backend, so the build sets VITE_BACKEND=none: the app skips the API and
+# classifies events with the exported scikit-learn model in the browser.
+# Routing uses URL hashes (#/radar), so no SPA rewrite is needed.
+
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  VITE_BACKEND = "none"
+
+# Vite fingerprints everything under /assets, so it can be cached for good.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

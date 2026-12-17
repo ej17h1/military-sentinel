@@ -28,6 +28,8 @@ export const ar: Record<keyof typeof en, string> = {
   'top.backendOffline': 'الخادم غير متصل · نموذج المتصفح',
   'top.backendTipOn': 'خادم FastAPI متاح: الاستدلال عبر scikit-learn والحفظ في SQLite مفعّلان.',
   'top.backendTipOff': 'خادم FastAPI غير متاح: يعمل نموذج scikit-learn المُصدَّر داخل المتصفح وتُحفظ البيانات في التخزين المحلي.',
+  'top.backendStatic': 'عرض داخل المتصفح فقط · نموذج المتصفح',
+  'top.backendTipStatic': 'لا يتضمن هذا العرض المستضاف خادمًا خلفيًا. يعمل نموذج scikit-learn المُصدَّر داخل متصفحك وتبقى البيانات في التخزين المحلي. شغّل خادم FastAPI محليًا لاستدلال الغابة العشوائية وإعادة التدريب والتخزين في SQLite.',
   'top.simClock': 'ساعة المحاكاة (UTC)',
   'top.alerts': 'التنبيهات النشطة: {n}',
   'top.alertsShort': 'التنبيهات',

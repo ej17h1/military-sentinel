@@ -17,3 +17,6 @@ frontend/dist/
 !.vscode/extensions.json
 .idea/
 .DS_Store
+
+# Netlify CLI link state
+.netlify/

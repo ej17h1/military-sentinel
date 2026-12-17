@@ -26,6 +26,8 @@ export const en = {
   'top.backendOffline': 'Backend offline · browser model',
   'top.backendTipOn': 'FastAPI backend reachable: scikit-learn inference and SQLite persistence are active.',
   'top.backendTipOff': 'FastAPI backend not reachable: the exported scikit-learn model runs in the browser and data is kept in local storage.',
+  'top.backendStatic': 'Browser-only demo · browser model',
+  'top.backendTipStatic': 'This hosted demo has no backend. The exported scikit-learn model runs in your browser and data stays in local storage. Run the FastAPI backend locally for Random Forest inference, retraining and SQLite storage.',
   'top.simClock': 'Simulation clock (UTC)',
   'top.alerts': 'Active alerts: {n}',
   'top.alertsShort': 'Alerts',
